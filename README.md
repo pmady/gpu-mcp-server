@@ -1,5 +1,7 @@
 # gpu-mcp-server
 
+Lets AI agents check NVIDIA GPU health and usage directly through MCP, without running Prometheus or dcgm-exporter.
+
 [![CI](https://github.com/pmady/gpu-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/pmady/gpu-mcp-server/actions/workflows/ci.yml)
 [![Helm](https://github.com/pmady/gpu-mcp-server/actions/workflows/helm.yaml/badge.svg)](https://github.com/pmady/gpu-mcp-server/actions/workflows/helm.yaml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/pmady/gpu-mcp-server)](https://goreportcard.com/report/github.com/pmady/gpu-mcp-server)
@@ -9,15 +11,17 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/pmady/gpu-mcp-server/badge)](https://securityscorecards.dev/viewer/?uri=github.com/pmady/gpu-mcp-server)
 [![OpenSSF Best Practices](https://img.shields.io/badge/OpenSSF_Best_Practices-in_progress-yellow)](https://www.bestpractices.dev/en)
 
-> **Note:** the OpenSSF Best Practices questionnaire is in progress. Once the
-> project entry is registered at <https://www.bestpractices.dev/en>, swap the
-> static badge above for the live one:
-> `[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/<ID>/badge)](https://www.bestpractices.dev/projects/<ID>)`
+When an agent needs to know whether a GPU is busy, full, hot or idle, the usual
+options are giving it shell access to run `nvidia-smi` or standing up a metrics
+pipeline first. gpu-mcp-server is a small [MCP](https://modelcontextprotocol.io/)
+server that answers those questions directly from NVML, through a few narrow,
+read-only tools.
 
-An [MCP](https://modelcontextprotocol.io/) server that exposes NVIDIA GPU metrics as tools.
-Any MCP-compatible AI agent (Claude, Goose, Cursor, etc.) can query real-time GPU
-utilization, memory, temperature, power, PCIe and NVLink throughput no Prometheus
-or dcgm-exporter required.
+- **Four read-only tools:** list GPUs, detailed metrics per GPU, per-process GPU usage, and a summary across all devices
+- **Works with any MCP client:** Claude Desktop, Goose, Cursor, Windsurf and others
+- **MIG aware:** each MIG instance shows up as its own device
+- **Runs where your GPUs are:** single binary, multi-arch container image, or the Helm chart in [`deploy/helm`](deploy/helm/gpu-mcp-server)
+- **Tests run anywhere:** a mock collector means no GPU is needed for `make test`
 
 Built on the [official Go MCP SDK](https://github.com/modelcontextprotocol/go-sdk)
 and [NVIDIA go-nvml](https://github.com/NVIDIA/go-nvml).
@@ -109,7 +113,7 @@ MIG instances add `is_mig`, `parent_gpu`, and `mig_profile` fields to the
 # build (requires CGO + NVML headers on Linux)
 make build
 
-# run the server communicates over stdio
+# run the server (it communicates over stdio)
 ./gpu-mcp-server
 ```
 
@@ -172,12 +176,12 @@ Requires Go 1.23+, CGO, and NVIDIA drivers on the target machine.
 
 ```bash
 make build       # compile binary
-make test        # run tests (no GPU needed uses mock)
+make test        # run tests (no GPU needed, uses a mock)
 make lint        # golangci-lint
 make docker      # container image
 ```
 
-Tests use a mock collector, so they run anywhere no GPU hardware required.
+Tests use a mock collector, so they run anywhere without GPU hardware.
 
 ## Docker
 
@@ -213,6 +217,7 @@ Agent (Claude/Goose) ─── MCP (stdio) ──→ gpu-mcp-server ──→ NV
                                          Tools:
                                          • list_gpus
                                          • get_gpu_metrics
+                                         • get_gpu_processes
                                          • gpu_summary
 ```
 
@@ -226,6 +231,12 @@ through cgo — no sidecar, no network hops, no metric pipeline to configure.
 - **AAIF project alignment:** [MCP](https://modelcontextprotocol.io/)
 - **Related:** [keda-gpu-scaler](https://github.com/pmady/keda-gpu-scaler) (GPU autoscaling for Kubernetes)
 - **Whitepaper:** [GPU-Aware Autoscaling in Cloud Native AI Infrastructure](https://github.com/pmady/keda-gpu-scaler/blob/main/docs/cncf-tag-infra/gpu-aware-autoscaling-whitepaper.md) — CNCF TAG Infrastructure initiative ([TOC #2188](https://github.com/cncf/toc/issues/2188))
+
+## Articles
+
+- [From supervised shells to purpose-built MCP tools](https://aaif.io/blog/from-supervised-shells-to-purpose-built-mcp-tools), Agentic AI Foundation (AAIF) blog, September 2026. Uses gpu-mcp-server as the worked example of replacing an agent's shell access with narrow MCP tools, tested on a real GPU.
+- [Building a read-only multi-cloud Kubernetes inventory with goose](https://aaif.io/blog/building-a-read-only-multi-cloud-kubernetes-inventory-with-goose), AAIF blog, August 2026. The earlier design piece on least-privilege agents that led to this approach.
+- [Your AI Agent Can't See Your GPUs. Here's How to Fix That](https://techstrong.ai/features/your-ai-agent-cant-see-your-gpus-heres-how-to-fix-that/), Techstrong.ai, July 2026.
 
 ## Citing
 
