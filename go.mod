@@ -3,7 +3,7 @@ module github.com/pmady/gpu-mcp-server
 go 1.25.0
 
 require (
-	github.com/NVIDIA/go-nvml v0.13.4-1
+	github.com/NVIDIA/go-nvml v0.13.5-0
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 )
 
