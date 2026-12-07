@@ -1,0 +1,39 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "gpu-mcp-server",
+  "description": "MCP server that gives AI agents real-time NVIDIA GPU metrics: utilization, memory, temperature, power and per-process usage",
+  "version": "0.2.0",
+  "softwareVersion": "0.2.0",
+  "dateCreated": "2026-06-24",
+  "datePublished": "2026-09-20",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/pmady/gpu-mcp-server",
+  "issueTracker": "https://github.com/pmady/gpu-mcp-server/issues",
+  "url": "https://github.com/pmady/gpu-mcp-server",
+  "identifier": "https://doi.org/10.5281/zenodo.22866670",
+  "programmingLanguage": "Go",
+  "runtimePlatform": "Go 1.25.0",
+  "operatingSystem": "Linux",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gpu",
+    "nvidia",
+    "nvml",
+    "ai-agents",
+    "observability"
+  ],
+  "developmentStatus": "active",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-3795-7593",
+      "givenName": "Pavan",
+      "familyName": "Madduri"
+    }
+  ],
+  "maintainer": {
+    "@id": "https://orcid.org/0009-0007-3795-7593"
+  }
+}
