@@ -2,11 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.2.1 (2026-12-07)
+
+### Fixes
+- **fix(helm):** The chart's default image tag pointed at `ghcr.io/pmady/gpu-mcp-server:0.1.0`, which was never published (release images are tagged `vX.Y.Z`). `appVersion` is now `v0.2.1`, so a default install pulls the image from this release.
+- **ci(helm):** Publish the chart to `oci://ghcr.io/pmady/charts` when a `v*` tag is pushed. It used to wait for a `release: published` event, which never fires for releases created by the release workflow's `GITHUB_TOKEN`, so the chart was never published.
+
+### Dependencies
+- `github.com/modelcontextprotocol/go-sdk` v1.7.0 to v1.9.0
+- `github.com/NVIDIA/go-nvml` v0.13.3-1 to v0.13.5-0
+- `nvidia/cuda` base image 13.3.1 to 13.5.0
+- GitHub Actions: codeql-action, scorecard-action, upload-artifact
+
+### Docs
+- Clearer README intro and feature list
+- Citation metadata: `CITATION.cff` with ORCID, `codemeta.json`, Zenodo DOI
+- `server.json` now points at the current release image
+
+## v0.2.0 (2026-09-20)
 
 ### New
 - **feat:** `get_gpu_processes` tool for PID-level GPU process attribution (#21)
-- **feat:** Streamable HTTP transport with `--transport` and `--port` flags (#20 — pending rebase)
+- **feat:** Streamable HTTP transport with `--transport` and `--port` flags (#20)
 - **feat:** `--version`/`-v` flag to print build version (#18)
 - **feat:** Helm chart for Kubernetes DaemonSet deployment (#23)
 
@@ -21,7 +38,7 @@ All notable changes to this project will be documented in this file.
 - **fix:** Handle `collector.Close()` return value (errcheck)
 - **fix:** Migrate `.golangci.yml` to v2 schema
 
-## v0.1.0 — 2026-05-15
+## v0.1.0 (2026-05-15)
 
 ### New
 - Initial release

@@ -2,8 +2,8 @@ apiVersion: v2
 name: gpu-mcp-server
 description: A Helm chart to run gpu-mcp-server as a DaemonSet on Kubernetes GPU nodes
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.2.1
+appVersion: "v0.2.1"
 keywords:
   - gpu
   - nvidia

@@ -6,8 +6,8 @@ authors:
     given-names: "Pavan"
     orcid: "https://orcid.org/0009-0007-3795-7593"
 type: software
-version: 0.2.0
-date-released: 2026-09-20
+version: 0.2.1
+date-released: 2026-12-07
 license: Apache-2.0
 doi: 10.5281/zenodo.22866670
 url: "https://github.com/pmady/gpu-mcp-server"

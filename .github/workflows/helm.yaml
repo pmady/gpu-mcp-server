@@ -3,6 +3,8 @@ name: Helm
 on:
   push:
     branches: [main]
+    # Path filters don't apply to tag pushes, so every v* tag runs publish.
+    tags: ["v*"]
     paths:
       - "deploy/helm/**"
       - ".github/workflows/helm.yaml"
@@ -10,8 +12,6 @@ on:
     paths:
       - "deploy/helm/**"
       - ".github/workflows/helm.yaml"
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -42,9 +42,12 @@ jobs:
         run: helm unittest deploy/helm/gpu-mcp-server
 
   publish:
-    # Package the chart and push it to GHCR as an OCI artifact on release.
+    # Package the chart and push it to GHCR as an OCI artifact on a release
+    # tag. A "release: published" trigger doesn't work here because the
+    # release workflow creates releases with GITHUB_TOKEN, and events from
+    # that token don't start other workflows.
     needs: lint
-    if: github.event_name == 'release'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
