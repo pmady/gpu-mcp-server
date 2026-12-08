@@ -17,7 +17,7 @@ Public roadmap for gpu-mcp-server. Updated quarterly.
 ## Q4 2026
 
 - [ ] Streamable HTTP transport (run as a network service)
-- [ ] MCP resources expose GPU info as context for agents
+- [x] MCP resources expose GPU info as context for agents
 - [ ] Per-process GPU usage (PID-level memory and compute attribution)
 - [ ] Prometheus metrics endpoint (optional, alongside MCP)
 - [ ] Integration tests with Claude Desktop and Goose

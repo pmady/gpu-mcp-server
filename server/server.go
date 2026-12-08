@@ -123,6 +123,8 @@ func New(c gpu.Collector, version string) *Handler {
 		Description: "Report ECC memory error counts and memory repair state (retired pages or remapped rows) for each physical GPU, with any issues that need an operator, optionally filtered by GPU index or UUID",
 	}, h.getErrors)
 
+	h.registerResources()
+
 	return h
 }
 

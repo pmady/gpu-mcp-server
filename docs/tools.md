@@ -168,3 +168,50 @@ Aggregate stats across all GPUs on the node.
   "total_power_draw_watts": 375
 }
 ```
+
+## Resources
+
+Besides tools, the server exposes the GPU layout as MCP resources. Clients
+that support resources can load them into the agent's context up front, so
+questions like "how many GPUs are there?" don't need a tool call.
+
+Resources hold the layout only. Live readings such as utilization and
+temperature come from the tools. The layout is read on every request, so MIG
+instances created or destroyed while the server runs show up right away.
+
+### gpu://topology
+
+```json
+{
+  "driver_version": "550.90.07",
+  "cuda_version": "12.4",
+  "gpu_count": 2,
+  "gpus": [
+    {
+      "index": 0,
+      "uuid": "GPU-aaaa-1111",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_total_mib": 81920,
+      "power_limit_watts": 400,
+      "mig_enabled": true,
+      "mig_instances": [
+        { "index": 0, "uuid": "MIG-0001", "profile": "3g.40gb", "memory_total_mib": 40192 },
+        { "index": 1, "uuid": "MIG-0002", "profile": "3g.40gb", "memory_total_mib": 40192 }
+      ]
+    },
+    {
+      "index": 1,
+      "uuid": "GPU-bbbb-2222",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_total_mib": 81920,
+      "power_limit_watts": 400,
+      "mig_enabled": false
+    }
+  ]
+}
+```
+
+### gpu://device/{index}
+
+One entry from `gpus` above, by physical GPU index (0-based). Reading an index
+that doesn't exist returns a resource-not-found error.

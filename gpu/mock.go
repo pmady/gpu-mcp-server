@@ -20,16 +20,26 @@ import "fmt"
 
 // Mock is a test double backed by a static device list.
 type Mock struct {
+	// Devices are the physical GPUs, returned by ByIndex and counted by Count.
 	Devices []Metrics
-	Procs   []ProcessInfo
-	Errs    []ErrorInfo
+	// MIG holds MIG instances. All returns them after Devices.
+	MIG   []Metrics
+	Procs []ProcessInfo
+	Errs  []ErrorInfo
 }
 
 var _ Collector = (*Mock)(nil)
 
 func NewMock(devices []Metrics) *Mock { return &Mock{Devices: devices} }
 
-func (m *Mock) All() ([]Metrics, error) { return m.Devices, nil }
+func (m *Mock) All() ([]Metrics, error) {
+	if len(m.MIG) == 0 {
+		return m.Devices, nil
+	}
+	out := make([]Metrics, 0, len(m.Devices)+len(m.MIG))
+	out = append(out, m.Devices...)
+	return append(out, m.MIG...), nil
+}
 
 func (m *Mock) ByIndex(index int) (Metrics, error) {
 	if index < 0 || index >= len(m.Devices) {

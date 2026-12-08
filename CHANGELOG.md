@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### New
 - **feat:** `get_gpu_errors` tool: ECC error counts, retired pages (before Ampere) or remapped rows (Ampere and later), and a list of issues that need an operator (#28)
+- **feat:** MCP resources `gpu://topology` and `gpu://device/{index}` with each GPU's name, UUID, memory, power limit and MIG layout (#8)
+- **feat:** `get_gpu_metrics` reports `mig_enabled` on physical GPUs that have MIG mode on
 
 ## v0.2.1 (2026-12-07)
 

@@ -37,6 +37,8 @@ type Metrics struct {
 	PCIeRxKBps   uint32 `json:"pcie_rx_kbps"`
 	NVLinkTxMBps uint64 `json:"nvlink_tx_mbps"`
 	NVLinkRxMBps uint64 `json:"nvlink_rx_mbps"`
+	// MIGEnabled is set on a physical GPU that has MIG mode turned on.
+	MIGEnabled bool `json:"mig_enabled,omitempty"`
 	// MIG fields — zero for non-MIG GPUs
 	IsMIG      bool   `json:"is_mig,omitempty"`
 	ParentGPU  int    `json:"parent_gpu,omitempty"`
