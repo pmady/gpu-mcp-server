@@ -2,12 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.3.0 (2026-12-08)
 
 ### New
 - **feat:** `get_gpu_errors` tool: ECC error counts, retired pages (before Ampere) or remapped rows (Ampere and later), and a list of issues that need an operator (#28)
 - **feat:** MCP resources `gpu://topology` and `gpu://device/{index}` with each GPU's name, UUID, memory, power limit and MIG layout (#8)
 - **feat:** `get_gpu_metrics` reports `mig_enabled` on physical GPUs that have MIG mode on
+
+### Go API
+- `gpu.Collector` has a new `Errors()` method. Code that implements the interface outside this repo needs to add it. `gpu.Mock` gains `Errs` and `MIG` fields for tests.
+
+### CI
+- Keep `github/codeql-action` init and analyze on the same version, and group their Dependabot updates. CodeQL was failing on every run because of the mismatch.
+- `ossf/scorecard-action` 2.5.0 to 2.6.0
 
 ## v0.2.1 (2026-12-07)
 

@@ -11,7 +11,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/pmady/gpu-mcp-server:v0.2.1
+          value: ghcr.io/pmady/gpu-mcp-server:v0.3.0
 
   - it: uses http transport args by default
     asserts:

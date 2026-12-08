@@ -221,7 +221,7 @@ installed for `--gpus all` to work. The server speaks MCP over stdio, so the
 }
 ```
 
-Pin a specific version via tag instead of `:latest`, e.g. `ghcr.io/pmady/gpu-mcp-server:v0.2.1`.
+Pin a specific version via tag instead of `:latest`, e.g. `ghcr.io/pmady/gpu-mcp-server:v0.3.0`.
 
 ## Architecture
 
