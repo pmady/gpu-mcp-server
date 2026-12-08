@@ -25,6 +25,7 @@ Public roadmap for gpu-mcp-server. Updated quarterly.
 ## Q1 2027
 
 - [ ] Multi-node support — aggregate metrics from remote hosts
+- [x] `get_gpu_errors` tool for ECC errors and memory repair state
 - [ ] GPU event notifications (thermal throttling, ECC errors, XID events)
 - [ ] OpenSSF Best Practices badge
 - [x] Helm chart for Kubernetes deployment

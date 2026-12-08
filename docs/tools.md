@@ -90,6 +90,65 @@ PID-level process attribution — who is using each GPU.
 
 The `type` field is `"compute"` or `"graphics"`.
 
+## get_gpu_errors
+
+Memory error and memory repair state for each physical GPU. MIG instances
+share their parent's memory, so they are reported through the parent GPU.
+
+**Input:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `index` | int (optional) | Filter by GPU device index |
+| `uuid` | string (optional) | Filter by physical GPU UUID |
+
+**Output:**
+
+```json
+{
+  "count": 1,
+  "devices_with_issues": 1,
+  "devices": [
+    {
+      "index": 1,
+      "uuid": "GPU-bbbb-2222",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "ecc_supported": true,
+      "ecc_enabled": true,
+      "ecc": {
+        "volatile": { "corrected": 12, "uncorrected": 2 },
+        "aggregate": { "corrected": 40, "uncorrected": 2 }
+      },
+      "remapped_rows": {
+        "correctable": 0,
+        "uncorrectable": 2,
+        "pending": true,
+        "failed": false
+      },
+      "issues": [
+        "2 uncorrected ECC errors since the driver loaded",
+        "row remapping pending, reset the GPU to apply it"
+      ]
+    }
+  ]
+}
+```
+
+Volatile ECC counts reset when the driver reloads. Aggregate counts cover the
+life of the device.
+
+Which sections appear depends on the GPU. A section the GPU can't report is
+left out instead of filled with zeros:
+
+- `ecc` only appears when ECC is enabled. GPUs without ECC memory, such as
+  most GeForce cards, report `"ecc_supported": false`.
+- `retired_pages` appears on GPUs that retire bad memory pages (before Ampere).
+- `remapped_rows` appears on GPUs that remap bad memory rows (Ampere and later).
+
+`issues` lists conditions that need an operator: uncorrected ECC errors since
+the driver loaded, a page retirement or row remap waiting for a GPU reset, or
+a failed row remap. It is omitted when there are none.
+
 ## gpu_summary
 
 Aggregate stats across all GPUs on the node.

@@ -214,6 +214,88 @@ func (n *NVML) Processes() ([]ProcessInfo, error) {
 	return out, nil
 }
 
+// Errors reads ECC counters and memory repair state for every physical GPU.
+func (n *NVML) Errors() ([]ErrorInfo, error) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+
+	count, err := n.Count()
+	if err != nil {
+		return nil, err
+	}
+
+	var out []ErrorInfo
+	for i := 0; i < count; i++ {
+		dev, ret := nvml.DeviceGetHandleByIndex(i)
+		if ret != nvml.SUCCESS {
+			slog.Warn("skipping device", "index", i, "err", nvml.ErrorString(ret))
+			continue
+		}
+		out = append(out, readErrors(dev, i))
+	}
+	return out, nil
+}
+
+// readErrors fills in whatever error state the device supports. Each NVML
+// call can return NOT_SUPPORTED depending on the GPU generation and SKU, so
+// a failed call leaves its section out instead of reporting zeros.
+func readErrors(dev nvml.Device, index int) ErrorInfo {
+	e := ErrorInfo{Index: index}
+	if v, ret := dev.GetUUID(); ret == nvml.SUCCESS {
+		e.UUID = v
+	}
+	if v, ret := dev.GetName(); ret == nvml.SUCCESS {
+		e.Name = v
+	}
+
+	if current, _, ret := dev.GetEccMode(); ret == nvml.SUCCESS {
+		e.ECCSupported = true
+		e.ECCEnabled = current == nvml.FEATURE_ENABLED
+	}
+	if e.ECCEnabled {
+		counts := ECCCounts{
+			Volatile:  readECCCount(dev, nvml.VOLATILE_ECC),
+			Aggregate: readECCCount(dev, nvml.AGGREGATE_ECC),
+		}
+		if counts.Volatile != nil || counts.Aggregate != nil {
+			e.ECC = &counts
+		}
+	}
+
+	if sbe, ret := dev.GetRetiredPages(nvml.PAGE_RETIREMENT_CAUSE_MULTIPLE_SINGLE_BIT_ECC_ERRORS); ret == nvml.SUCCESS {
+		rp := &RetiredPages{SingleBitECC: len(sbe)}
+		if dbe, ret := dev.GetRetiredPages(nvml.PAGE_RETIREMENT_CAUSE_DOUBLE_BIT_ECC_ERROR); ret == nvml.SUCCESS {
+			rp.DoubleBitECC = len(dbe)
+		}
+		if pending, ret := dev.GetRetiredPagesPendingStatus(); ret == nvml.SUCCESS {
+			rp.Pending = pending == nvml.FEATURE_ENABLED
+		}
+		e.RetiredPages = rp
+	}
+
+	if corr, unc, pending, failed, ret := dev.GetRemappedRows(); ret == nvml.SUCCESS {
+		e.RemappedRows = &RemappedRows{
+			Correctable:   corr,
+			Uncorrectable: unc,
+			Pending:       pending,
+			Failed:        failed,
+		}
+	}
+	return e
+}
+
+func readECCCount(dev nvml.Device, counter nvml.EccCounterType) *ECCErrorCount {
+	corrected, ret := dev.GetTotalEccErrors(nvml.MEMORY_ERROR_TYPE_CORRECTED, counter)
+	if ret != nvml.SUCCESS {
+		return nil
+	}
+	uncorrected, ret := dev.GetTotalEccErrors(nvml.MEMORY_ERROR_TYPE_UNCORRECTED, counter)
+	if ret != nvml.SUCCESS {
+		return nil
+	}
+	return &ECCErrorCount{Corrected: corrected, Uncorrected: uncorrected}
+}
+
 func convertProcs(procs []nvml.ProcessInfo, index int, uuid, kind string) []ProcessInfo {
 	out := make([]ProcessInfo, 0, len(procs))
 	for _, p := range procs {
