@@ -39,6 +39,19 @@ and [NVIDIA go-nvml](https://github.com/NVIDIA/go-nvml).
 All tools support MIG (Multi-Instance GPU) - MIG instances appear as separate
 devices with their parent GPU's shared metrics (temperature, power, PCIe).
 
+## Resources
+
+The server also exposes the GPU layout as MCP resources, so an agent can load
+it as context without calling a tool.
+
+| URI | Contents |
+|-----|----------|
+| `gpu://topology` | Every GPU's name, UUID, memory, power limit and MIG layout, plus driver and CUDA versions |
+| `gpu://device/{index}` | The same for one physical GPU |
+
+Resources hold the layout only. Live readings such as utilization and
+temperature come from the tools.
+
 ## Sample output
 
 Each tool returns structured JSON. The examples below show the shape of the

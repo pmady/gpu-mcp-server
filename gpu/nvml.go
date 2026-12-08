@@ -132,6 +132,7 @@ func (n *NVML) readDevice(index int) (Metrics, error) {
 	if v, ret := dev.GetName(); ret == nvml.SUCCESS {
 		m.Name = v
 	}
+	m.MIGEnabled = migEnabled(dev)
 	if v, ret := nvml.SystemGetDriverVersion(); ret == nvml.SUCCESS {
 		m.DriverVersion = v
 	}
