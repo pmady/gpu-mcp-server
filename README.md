@@ -33,6 +33,7 @@ and [NVIDIA go-nvml](https://github.com/NVIDIA/go-nvml).
 | `list_gpus` | List all GPUs with utilization and memory info |
 | `get_gpu_metrics` | Detailed metrics for a GPU by index or UUID |
 | `get_gpu_processes` | PID-level GPU process attribution |
+| `get_gpu_errors` | ECC error counts, retired pages or remapped rows, and issues that need an operator |
 | `gpu_summary` | Aggregate stats across all devices |
 
 All tools support MIG (Multi-Instance GPU) - MIG instances appear as separate
@@ -218,6 +219,7 @@ Agent (Claude/Goose) ─── MCP (stdio) ──→ gpu-mcp-server ──→ NV
                                          • list_gpus
                                          • get_gpu_metrics
                                          • get_gpu_processes
+                                         • get_gpu_errors
                                          • gpu_summary
 ```
 

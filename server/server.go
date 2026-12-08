@@ -40,6 +40,11 @@ type GetProcessesInput struct {
 	UUID  string `json:"uuid,omitempty" jsonschema:"filter by GPU or MIG instance UUID"`
 }
 
+type GetErrorsInput struct {
+	Index *int   `json:"index,omitempty" jsonschema:"filter by GPU device index (0-based)"`
+	UUID  string `json:"uuid,omitempty" jsonschema:"filter by physical GPU UUID"`
+}
+
 // -- tool output types --
 
 type GPUListItem struct {
@@ -69,6 +74,12 @@ type SummaryOutput struct {
 type GetProcessesOutput struct {
 	Count     int               `json:"count" jsonschema:"number of GPU processes"`
 	Processes []gpu.ProcessInfo `json:"processes" jsonschema:"per-process GPU usage"`
+}
+
+type GetErrorsOutput struct {
+	Count             int             `json:"count" jsonschema:"number of GPUs reported"`
+	DevicesWithIssues int             `json:"devices_with_issues" jsonschema:"number of GPUs with at least one issue"`
+	Devices           []gpu.ErrorInfo `json:"devices" jsonschema:"per-GPU memory error state"`
 }
 
 // Handler wires GPU metrics into MCP tools.
@@ -106,6 +117,11 @@ func New(c gpu.Collector, version string) *Handler {
 		Name:        "get_gpu_processes",
 		Description: "List processes using GPU resources, optionally filtered by GPU index or UUID",
 	}, h.getProcesses)
+
+	mcp.AddTool(h.srv, &mcp.Tool{
+		Name:        "get_gpu_errors",
+		Description: "Report ECC memory error counts and memory repair state (retired pages or remapped rows) for each physical GPU, with any issues that need an operator, optionally filtered by GPU index or UUID",
+	}, h.getErrors)
 
 	return h
 }
@@ -174,6 +190,30 @@ func (h *Handler) getProcesses(ctx context.Context, req *mcp.CallToolRequest, in
 	}
 
 	return nil, GetProcessesOutput{Count: len(filtered), Processes: filtered}, nil
+}
+
+func (h *Handler) getErrors(ctx context.Context, req *mcp.CallToolRequest, input GetErrorsInput) (*mcp.CallToolResult, GetErrorsOutput, error) {
+	devices, err := h.collector.Errors()
+	if err != nil {
+		return nil, GetErrorsOutput{}, fmt.Errorf("reading GPU errors: %w", err)
+	}
+
+	out := GetErrorsOutput{Devices: []gpu.ErrorInfo{}}
+	for _, d := range devices {
+		if input.UUID != "" && d.UUID != input.UUID {
+			continue
+		}
+		if input.UUID == "" && input.Index != nil && d.Index != *input.Index {
+			continue
+		}
+		d.Issues = d.FindIssues()
+		if len(d.Issues) > 0 {
+			out.DevicesWithIssues++
+		}
+		out.Devices = append(out.Devices, d)
+	}
+	out.Count = len(out.Devices)
+	return nil, out, nil
 }
 
 func (h *Handler) gpuSummary(ctx context.Context, req *mcp.CallToolRequest, input SummaryInput) (*mcp.CallToolResult, SummaryOutput, error) {

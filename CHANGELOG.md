@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### New
+- **feat:** `get_gpu_errors` tool: ECC error counts, retired pages (before Ampere) or remapped rows (Ampere and later), and a list of issues that need an operator (#28)
+
 ## v0.2.1 (2026-12-07)
 
 ### Fixes
